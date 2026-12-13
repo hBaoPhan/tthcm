@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đấu Trường Tư Tưởng Hồ Chí Minh — Mini Game (Chương 2–6)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-emblem" aria-hidden="true">★</span>
+        <div class="brand-text">
+          <h1>Đấu Trường Tư Tưởng HCM</h1>
+          <p>Ngân hàng trắc nghiệm Chương 2 – Chương 6</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-sound" class="icon-btn" type="button" title="Bật/tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+          🔊
+        </button>
+        <button id="btn-theme" class="icon-btn" type="button" title="Chuyển giao diện Sáng/Tối" aria-label="Chuyển giao diện sáng tối">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: HOME / SETUP -->
+    <main id="screen-home" class="screen active">
+      <section class="hero-card">
+        <div class="hero-badge">184 câu hỏi chuẩn đề cương • Câu 7 – Câu 190</div>
+        <h2>Chinh phục trắc nghiệm Tư tưởng Hồ Chí Minh</h2>
+        <p class="hero-subtitle">
+          Chọn chế độ chơi, lọc theo chương hoặc độ khó, tích lũy combo điểm thưởng và ôn lại các câu từng làm sai.
+        </p>
+
+        <div class="stats-strip">
+          <div class="stat-pill">
+            <span class="stat-label">Kỷ lục điểm</span>
+            <strong id="stat-highscore" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Chuỗi Sinh tồn</span>
+            <strong id="stat-survival" class="stat-value">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Kho câu sai</span>
+            <strong id="stat-mistakes" class="stat-value">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode Selection -->
+      <section class="panel">
+        <h3 class="panel-title">1. Chọn chế độ chơi</h3>
+        <div class="mode-grid" role="radiogroup" aria-label="Chế độ chơi">
+          <button type="button" class="mode-card selected" data-mode="arcade">
+            <span class="mode-icon">⚔️</span>
+            <div class="mode-info">
+              <strong>Chinh Phục (Arcade)</strong>
+              <span>3 mạng, đếm ngược, combo nhân điểm &amp; 3 quyền trợ giúp.</span>
+            </div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="practice">
+            <span class="mode-icon">📖</span>
+            <div class="mode-info">
+              <strong>Ôn Tập Tự Do</strong>
+              <span>Không giới hạn thời gian, không mất mạng, học chắc từng câu.</span>
+            </div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="survival">
+            <span class="mode-icon">🔥</span>
+            <div class="mode-info">
+              <strong>Sinh Tồn (Sudden Death)</strong>
+              <span>1 mạng duy nhất! Trả lời đúng liên tiếp để phá kỷ lục.</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="panel">
+        <div class="panel-header-row">
+          <h3 class="panel-title">2. Chọn chương (Chương 2 – 6)</h3>
+          <button id="btn-toggle-all-chapters" class="text-btn" type="button">Chọn / Bỏ tất cả</button>
+        </div>
+        <div id="chapter-grid" class="chip-grid"></div>
+
+        <div class="filter-row">
+          <div class="filter-group">
+            <label class="filter-label" for="select-difficulty">Độ khó</label>
+            <select id="select-difficulty" class="select-input">
+              <option value="ALL">Tất cả độ khó</option>
+              <option value="DỄ">Chỉ câu Dễ</option>
+              <option value="TB">Chỉ câu Trung bình (TB)</option>
+              <option value="KHÓ">Chỉ câu Khó</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="select-count">Số lượng câu</label>
+            <select id="select-count" class="select-input">
+              <option value="10">10 câu (Nhanh)</option>
+              <option value="20" selected>20 câu (Tiêu chuẩn)</option>
+              <option value="35">35 câu (Thi thử)</option>
+              <option value="50">50 câu (Chuyên sâu)</option>
+              <option value="ALL">Toàn bộ câu đã lọc</option>
+            </select>
+          </div>
+
+          <div class="filter-group checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-shuffle-q" checked />
+              <span>Xáo trộn câu hỏi</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chk-shuffle-opt" checked />
+              <span>Xáo trộn đáp án A/B/C/D</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pool-summary">
+          <span>Số câu phù hợp hiện có: <strong id="pool-count">184</strong> câu</span>
+        </div>
+
+        <div class="cta-row">
+          <button id="btn-start" class="btn-primary" type="button">Bắt đầu chơi</button>
+          <button id="btn-practice-mistakes" class="btn-secondary" type="button" disabled>
+            Ôn lại câu sai (<span id="mistake-btn-count">0</span>)
+          </button>
+          <button id="btn-clear-mistakes" class="btn-ghost" type="button" hidden>Xóa kho câu sai</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- SCREEN 2: QUIZ GAMEPLAY -->
+    <main id="screen-game" class="screen">
+      <div class="hud">
+        <div class="hud-left">
+          <button id="btn-quit" class="btn-ghost small" type="button">← Thoát</button>
+          <div class="hud-badge" id="hud-progress">Câu 1 / 20</div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-hearts" id="hud-hearts" aria-label="Số mạng còn lại"></div>
+          <div class="hud-combo" id="hud-combo" hidden>🔥 x1</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-score">Điểm: <strong id="hud-score-val">0</strong></div>
+          <div class="hud-timer" id="hud-timer">
+            <span id="hud-timer-val">20</span>s
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <!-- Lifelines (Arcade only) -->
+      <div id="lifelines-bar" class="lifelines-bar">
+        <button id="ll-5050" class="lifeline-btn" type="button">
+          <span class="ll-icon">✂️</span> 50/50
+        </button>
+        <button id="ll-freeze" class="lifeline-btn" type="button">
+          <span class="ll-icon">❄️</span> Đóng băng
+        </button>
+        <button id="ll-skip" class="lifeline-btn" type="button">
+          <span class="ll-icon">⏭️</span> Đổi câu
+        </button>
+      </div>
+
+      <!-- Question Card -->
+      <article class="question-card">
+        <div class="question-meta">
+          <span id="q-orig-num" class="meta-tag tag-num">Câu 7</span>
+          <span id="q-chapter" class="meta-tag tag-chapter">Chương 2</span>
+          <span id="q-difficulty" class="meta-tag tag-diff">TB</span>
+        </div>
+
+        <h2 id="q-text" class="question-text"></h2>
+
+        <div id="options-list" class="options-list"></div>
+
+        <div id="feedback-banner" class="feedback-banner" hidden>
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-detail" class="feedback-detail"></div>
+        </div>
+
+        <div class="question-footer">
+          <span class="shortcut-hint">Phím tắt: A/B/C/D hoặc 1–4 để chọn • Enter để tiếp tục</span>
+          <button id="btn-next" class="btn-primary" type="button" hidden>Câu tiếp theo →</button>
+        </div>
+      </article>
+    </main>
+
+    <!-- SCREEN 3: RESULTS & REVIEW -->
+    <main id="screen-result" class="screen">
+      <section class="result-card">
+        <div id="result-emblem" class="result-emblem">🏆</div>
+        <h2 id="result-rank" class="result-rank">Xuất Sắc!</h2>
+        <p id="result-subtitle" class="result-subtitle"></p>
+
+        <div class="result-metrics">
+          <div class="metric-box">
+            <span>Tổng điểm</span>
+            <strong id="res-score">0</strong>
+          </div>
+          <div class="metric-box">
+            <span>Chính xác</span>
+            <strong id="res-accuracy">0%</strong>
+          </div>
+          <div class="metric-box">
+            <span>Đúng / Tổng</span>
+            <strong id="res-ratio">0 / 0</strong>
+          </div>
+          <div class="metric-box">
+            <span>Combo tối đa</span>
+            <strong id="res-combo">0</strong>
+          </div>
+        </div>
+
+        <div class="cta-row center">
+          <button id="btn-replay" class="btn-primary" type="button">Chơi lại</button>
+          <button id="btn-retry-wrong" class="btn-secondary" type="button" hidden>Ôn ngay các câu vừa sai</button>
+          <button id="btn-home" class="btn-ghost" type="button">Về trang chính</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header-row">
+          <h3 class="panel-title">Chi tiết bài làm</h3>
+          <div class="review-filters">
+            <button type="button" class="filter-tab active" data-review="all">Tất cả</button>
+            <button type="button" class="filter-tab" data-review="wrong">Chỉ câu sai</button>
+          </div>
+        </div>
+        <div id="review-list" class="review-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
